@@ -1,2 +1,6 @@
-paho-mqtt==1.6.1
-marshmallow
+paho-mqtt
+pydantic
+sqlalchemy
+psycopg2-binary
+fastapi
+uvicorn

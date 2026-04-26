@@ -1,12 +1,7 @@
-FROM python:latest
-
-WORKDIR /usr/agent
-
-COPY requirements.txt . 
-
-RUN pip install -r requirements.txt
-# copy the content of the local src directory to the working directory
-COPY src/ .
-
-# command to run on container start
-CMD ["python", "main.py"]
+FROM python:3.10-slim
+WORKDIR /app
+RUN apt-get update && apt-get install -y libpq-dev gcc && rm -rf /var/lib/apt/lists/*
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+ENV PYTHONPATH=/app

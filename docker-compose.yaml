@@ -1,0 +1,75 @@
+name: "tread-sense-lab3"
+
+services:
+  mqtt:
+    image: eclipse-mosquitto:2.0
+    container_name: mqtt_broker
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./docker/mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf
+    networks:
+      - tread_network
+
+  db:
+    image: postgres:15-alpine
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: tread_sense
+    volumes:
+      - ./docker/db/structure.sql:/docker-entrypoint-initdb.d/init.sql
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - tread_network
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: pgadmin_ui
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_ENHANCED_COOKIE_PROTECTION: "False"
+    ports:
+      - "5050:80"
+    depends_on:
+      - db
+    networks:
+      - tread_network
+
+  store:
+    build: .
+    container_name: store_service
+    command: uvicorn store.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    networks:
+      - tread_network
+
+  edge:
+    build: .
+    container_name: edge_service
+    command: python edge/main.py
+    depends_on:
+      - mqtt
+    networks:
+      - tread_network
+
+  agent:
+    build: .
+    container_name: agent_service
+    command: python agent/main.py
+    depends_on:
+      - mqtt
+    networks:
+      - tread_network
+
+networks:
+  tread_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
