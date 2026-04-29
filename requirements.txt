@@ -1,0 +1,6 @@
+paho-mqtt
+pydantic
+sqlalchemy
+psycopg2-binary
+fastapi
+uvicorn
